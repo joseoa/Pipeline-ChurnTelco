@@ -7,7 +7,7 @@ Este proyecto es una solución integral y reproducible de extremo a extremo (End
 Para el correcto funcionamiento del proyecto, mantén la siguiente estructura de directorios en tu repositorio de GitHub:
 
 ```text
-mi-proyecto-churn/
+Pipeline_TelcoChurn/
 ├── data/                          # Directorio de trabajo para procesar el dataset
 │   └── processed                  # Dataset procesados
 │       └── data_quality.json      # Resultados de la limpieza del dataset
