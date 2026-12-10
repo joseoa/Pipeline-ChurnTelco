@@ -1,0 +1,42 @@
+{
+  "features": [
+    "gender",
+    "SeniorCitizen",
+    "Partner",
+    "Dependents",
+    "tenure",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+    "MonthlyCharges",
+    "TotalCharges"
+  ],
+  "best_params": {
+    "model__alpha": 0.001,
+    "model__hidden_layer_sizes": [
+      64,
+      32
+    ],
+    "model__learning_rate_init": 0.001
+  },
+  "metrics": {
+    "accuracy": 0.8021352313167259,
+    "precision": 0.7043478260869566,
+    "recall": 0.43548387096774194,
+    "f1": 0.5382059800664452,
+    "roc_auc": 0.8403270045488138,
+    "training_seconds": 3.5746098030000155,
+    "batch_inference_seconds": 0.024465938999981063,
+    "mean_inference_ms": 0.01741347971528901,
+    "test_samples": 1405
+  }
+}
