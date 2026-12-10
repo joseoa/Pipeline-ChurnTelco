@@ -10,9 +10,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import pandas as pd
 
-# Definición de la ruta raíz y carga del modelo serializado (.pkl)
-ROOT = Path(__file__).resolve().parents[1] if '__file__' in locals() else Path('.').resolve()
-with open(ROOT / "models/churn_model.pkl", "rb") as f: 
+# Resolución robusta de rutas tanto para local (src/api.py) como para Docker (app.py)
+CURRENT_DIR = Path(__file__).resolve().parent if '__file__' in locals() else Path('.').resolve()
+
+# Buscar el modelo de forma flexible en el directorio actual o en el padre
+MODEL_PATH = CURRENT_DIR / "models/churn_model.pkl"
+if not MODEL_PATH.exists():
+    MODEL_PATH = CURRENT_DIR.parent / "models/churn_model.pkl"
+
+with open(MODEL_PATH, "rb") as f:
     model = pickle.load(f)
 
 # Inicialización de la aplicación FastAPI
@@ -56,19 +62,19 @@ def root():
 @app.post("/predict")
 def predict(customer: Customer):
     """
-    Punto de acceso POST que recibe la información del cliente, 
+    Punto de acceso POST que recibe la información del cliente,
     la transforma a DataFrame y devuelve la predicción con su probabilidad.
     """
     start = time.perf_counter()
-    
+
     # Convertir el objeto Pydantic a diccionario compatible con Pandas
     data = customer.model_dump() if hasattr(customer, "model_dump") else customer.dict()
     frame = pd.DataFrame([data])
-    
+
     # Realizar predicción y cálculo de probabilidad de abandono
     pred = int(model.predict(frame)[0])
     probability = float(model.predict_proba(frame)[0,1])
-    
+
     return {
             "prediction": pred,
             "label": "Riesgo alto" if pred else "Riesgo bajo",

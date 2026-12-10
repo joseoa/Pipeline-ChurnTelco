@@ -36,7 +36,7 @@ def load_data():
         df.to_csv(RAW, index=False)
     else:
         df = pd.read_csv(RAW)
-    
+
     # Convertir TotalCharges a numérico y manejar valores nulos resultantes
     df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
     # Eliminar identificador único que no aporta al modelado
@@ -52,7 +52,7 @@ def build_pipeline(X):
     """
     numeric = X.select_dtypes(include=[np.number]).columns.tolist()
     categorical = X.select_dtypes(exclude=[np.number]).columns.tolist()
-    
+
     # Pipeline de preprocesamiento para variables numéricas y categóricas
     pre = ColumnTransformer([
                              ("num", Pipeline([
@@ -64,7 +64,7 @@ def build_pipeline(X):
                                                 ("onehot", OneHotEncoder(handle_unknown="ignore"))
                                              ]), categorical)
                             ])
-    
+
     # Retorna el pipeline unificado con el clasificador MLP
     return Pipeline([("preprocessor", pre), ("model", MLPClassifier(max_iter=300, early_stopping=True, random_state=42))])
 
@@ -116,7 +116,7 @@ def main():
     search = GridSearchCV(build_pipeline(X), grid, scoring="f1", cv=3, n_jobs=-1)
     search.fit(X_train, y_train)
     training_seconds = time.perf_counter() - start
-    
+
     # Selección del mejor modelo y medición del tiempo de inferencia
     model = search.best_estimator_
     start = time.perf_counter()
@@ -138,15 +138,15 @@ def main():
               }
 
     # Guardado del modelo entrenado
-    with open(MODELS / "churn_model.pkl", "wb") as f: 
+    with open(MODELS / "churn_model.pkl", "wb") as f:
         pickle.dump(model, f)
-        
+
     # Almacenamiento de metadatos, parámetros y métricas obtenidas
     (MODELS / "metadata.json").write_text(json.dumps({"features": X.columns.tolist(),
                                                       "best_params": search.best_params_,
                                                       "metrics": metrics
                                                      }, indent=2), encoding="utf-8")
-                                                     
+
     # Guardado de reportes numéricos en formato CSV
     pd.DataFrame([metrics]).to_csv(RESULTS / "metrics.csv", index=False)
     pd.DataFrame(classification_report(y_test, pred, output_dict=True)).T.to_csv(RESULTS / "classification_report.csv")
@@ -171,10 +171,10 @@ def main():
     plt.tight_layout()
     plt.savefig(RESULTS / "metrics.png", dpi=160)
     plt.close()
-    
+
     # Salida por consola
     print(json.dumps(metrics, indent=2))
     print(search.best_params_)
 
-if __name__ == "__main__": 
+if __name__ == "__main__":
     main()
